@@ -1,8 +1,6 @@
 package eu.pb4.mapcanvas.testmod;
 
 import com.google.gson.JsonObject;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.datafixers.util.Pair;
 import eu.pb4.mapcanvas.api.core.*;
@@ -22,13 +20,13 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
-import net.fabricmc.fabric.api.networking.v1.PacketSender;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.arguments.IntegerArgument;
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.commands.arguments.TemplateRotationArgument;
-import net.minecraft.commands.arguments.coordinates.RotationArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -81,8 +79,8 @@ public class TestMod implements ModInitializer {
 
     private int testWorld(CommandContext<CommandSourceStack> ctx) {
         try {
-            var dirVert = Direction.values()[IntegerArgumentType.getInteger(ctx, "dirVert")];
-            var dirHor = Direction.values()[IntegerArgumentType.getInteger(ctx, "dirHor")];
+            var dirVert = Direction.values()[IntegerArgument.getInteger(ctx, "dirVert")];
+            var dirHor = Direction.values()[IntegerArgument.getInteger(ctx, "dirHor")];
 
             var canvas = MinecraftWorldCanvas.of(ctx.getSource().getLevel(), BlockPos.containing(ctx.getSource().getPosition()), dirVert, dirHor);
 
@@ -98,7 +96,7 @@ public class TestMod implements ModInitializer {
 
     private int test(CommandContext<CommandSourceStack> ctx) {
         try {
-            var dir = IntegerArgumentType.getInteger(ctx, "dir");
+            var dir = IntegerArgument.getInteger(ctx, "dir");
             var rot = TemplateRotationArgument.getRotation(ctx, "rot");
             if (display != null) {
                 this.display.destroy();
@@ -129,7 +127,7 @@ public class TestMod implements ModInitializer {
 
     private int testTextWidth(CommandContext<CommandSourceStack> ctx) {
         try {
-            var text = TagParser.QUICK_TEXT.parseComponent(StringArgumentType.getString(ctx, "input"), ParserContext.of());
+            var text = TagParser.QUICK_TEXT.parseComponent(StringArgument.getString(ctx, "input"), ParserContext.of());
 
             ctx.getSource().sendSystemMessage(text);
             ctx.getSource().sendSystemMessage(Component.literal("Canvas: " + DefaultFonts.REGISTRY.getWidth(text, 8)));
@@ -146,7 +144,7 @@ public class TestMod implements ModInitializer {
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> {
             dispatcher.register(
                     literal("test").then(
-                            argument("dir", IntegerArgumentType.integer(0, Direction.values().length))
+                            argument("dir", IntegerArgument.integer(0, Direction.values().length))
                                     .then(argument("rot",  TemplateRotationArgument.templateRotation())
                                             .executes(this::test)
                                     )
@@ -156,7 +154,7 @@ public class TestMod implements ModInitializer {
             if (FabricLoader.getInstance().getEnvironmentType() == EnvType.CLIENT) {
                 dispatcher.register(
                         literal("testwidth").then(
-                                argument("input", StringArgumentType.greedyString())
+                                argument("input", StringArgument.greedyString())
                                         .executes(this::testTextWidth)
                         )
                 );
@@ -164,17 +162,17 @@ public class TestMod implements ModInitializer {
 
             dispatcher.register(
                     literal("testworld").then(
-                            argument("dirVert", IntegerArgumentType.integer(0, Direction.values().length)).then(
-                                    argument("dirHor", IntegerArgumentType.integer(0, Direction.values().length))
+                            argument("dirVert", IntegerArgument.integer(0, Direction.values().length)).then(
+                                    argument("dirHor", IntegerArgument.integer(0, Direction.values().length))
                                             .executes(this::testWorld)
                                     )
                             )
             );
             dispatcher.register(
                     literal("input").then(
-                            argument("input", StringArgumentType.greedyString())
+                            argument("input", StringArgument.greedyString())
                                     .executes((ctx) -> {
-                                        this.currentRenderer.onInput(ctx.getSource().getPlayerOrException(), StringArgumentType.getString(ctx, "input"));
+                                        this.currentRenderer.onInput(ctx.getSource().getPlayerOrException(), StringArgument.getString(ctx, "input"));
                                         return 0;
                                     })
 
@@ -182,9 +180,9 @@ public class TestMod implements ModInitializer {
             );
 
             dispatcher.register(literal("setfps").then(
-                    argument("fps", IntegerArgumentType.integer(1))
+                    argument("fps", IntegerArgument.integer(1))
                             .executes((ctx) -> {
-                                this.msPerFrame = 1000 / IntegerArgumentType.getInteger(ctx, "fps");
+                                this.msPerFrame = 1000 / IntegerArgument.getInteger(ctx, "fps");
                                 return 0;
                             }))
             );

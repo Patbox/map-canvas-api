@@ -54,7 +54,7 @@ public class RaycastRenderer implements ActiveRenderer {
             return;
         }
 
-        final int pixelSize = 16;
+        final int pixelSize = 4;
 
         int width = canvas.getWidth() / pixelSize;
         int height = canvas.getHeight() / pixelSize;
@@ -69,7 +69,7 @@ public class RaycastRenderer implements ActiveRenderer {
 
         var world =  this.entity.level();
         for (var x = 0; x < width; x++) {
-            float yawAngle = -(yaw + (x - halfWidth) / 4f * pixelSize) * Mth.RAD_TO_DEG;
+            float yawAngle = -(yaw + (x - halfWidth) / 4f * pixelSize) * Mth.DEG_TO_RAD;
             float yawCos = Mth.cos(yawAngle);
             float yawSin = Mth.sin(yawAngle);
 
@@ -77,7 +77,7 @@ public class RaycastRenderer implements ActiveRenderer {
 
                 Vec3 max;
                 {
-                    float pitchAngle = (pitch + (y - halfHeight) / 4f * pixelSize) * Mth.RAD_TO_DEG;
+                    float pitchAngle = (pitch + (y - halfHeight) / 4f * pixelSize) * Mth.DEG_TO_RAD;
                     float pitchCos = Mth.cos(pitchAngle);
                     float pitchSin = Mth.sin(pitchAngle);
 

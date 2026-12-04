@@ -138,7 +138,7 @@ public class TaterDemoRenderer implements ActiveRenderer {
 
             var count = stack.getCount();
             if (stack.getItem() instanceof DyeItem dyeItem) {
-                CanvasUtils.fill(this.drawableSurface, x - count + 1, y - count + 1, x + count, y + count, CanvasColor.from(stack.get(DataComponents.DYE).getMapColor(), MapColor.Brightness.HIGH));
+                CanvasUtils.fill(this.drawableSurface, x - count + 1, y - count + 1, x + count, y + count, CanvasColor.from(MapColor.DYE_TO_DEFAULT_COLOR.pick(stack.get(DataComponents.DYE)), MapColor.Brightness.HIGH));
             } else if (stack.getItem() == Items.SPONGE) {
                 CanvasUtils.fill(this.drawableSurface, x - count + 1, y - count + 1, x + count, y + count, CanvasColor.CLEAR);
             }

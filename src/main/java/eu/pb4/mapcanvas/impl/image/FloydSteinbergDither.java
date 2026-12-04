@@ -3,7 +3,6 @@ package eu.pb4.mapcanvas.impl.image;
 import eu.pb4.mapcanvas.api.core.CanvasColor;
 import eu.pb4.mapcanvas.api.utils.CanvasUtils;
 import net.minecraft.util.ARGB;
-import net.minecraft.util.Mth;
 
 public class FloydSteinbergDither {
     public static CanvasColor sample(RawImage scratchImg, int x, int y, CanvasUtils.ColorMapper mapper) {
@@ -31,9 +30,9 @@ public class FloydSteinbergDither {
     }
 
     private static int applyError(int pixelColor, int errorR, int errorG, int errorB, double quantConst) {
-        int pR = Mth.clamp( ARGB.red(pixelColor) + (int) ((double) errorR * quantConst), 0, 255);
-        int pG = Mth.clamp(ARGB.green(pixelColor) + (int) ((double) errorG * quantConst), 0, 255);
-        int pB = Mth.clamp(ARGB.blue(pixelColor) + (int) ((double) errorB * quantConst), 0, 255);
+        int pR = Math.clamp( ARGB.red(pixelColor) + (int) ((double) errorR * quantConst), 0, 255);
+        int pG = Math.clamp(ARGB.green(pixelColor) + (int) ((double) errorG * quantConst), 0, 255);
+        int pB = Math.clamp(ARGB.blue(pixelColor) + (int) ((double) errorB * quantConst), 0, 255);
         return ARGB.color(ARGB.alpha(pixelColor), pR, pG, pB);
     }
 }
